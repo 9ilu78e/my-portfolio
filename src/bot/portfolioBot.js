@@ -150,7 +150,7 @@ export const portfolioProfile = {
     backend: ['Node.js', 'Express.js', 'Python', 'REST APIs'],
     ai_ml: ['Machine Learning', 'PyTorch', 'Facial Recognition', 'AI-powered automation'],
     bots: ['python-telegram-bot', 'WhatsApp Bot APIs', 'APScheduler'],
-    databases: ['MongoDB', 'PostgreSQL (basic)', 'SQLite'],
+    databases: ['MongoDB', 'PostgreSQL (basic)', 'SQLite', 'MySQL', 'Redis', 'Firebase / Firestore', 'Supabase', 'Prisma (ORM)'],
     devops: ['Vercel', 'Render', 'DigitalOcean', 'Docker (basic)', 'GitHub']
   },
 

@@ -1,56 +1,8 @@
 import React, { useState } from "react";
 import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
-
-const MapPinIcon = (props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
-  </svg>
-);
-
-const MailIcon = (props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect width="20" height="16" x="2" y="4" rx="2" />
-    <path d="m22 7-8.97 5.7a1.8 1.8 0 0 1-2.06 0L2 7" />
-  </svg>
-);
-
-const PhoneIcon = (props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-  </svg>
-);
+import { Github, Linkedin, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { profile } from "../data/siteData";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -65,208 +17,206 @@ const ContactForm = () => {
     if (status) setStatus(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.message) {
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
       setStatus({ type: "error", message: "Please fill in all fields." });
+      return;
+    }
+
+    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID;
+    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_TO_YOU;
+    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus({
+        type: "error",
+        message: `The contact form isn't configured yet. Please email me directly at ${profile.email}.`,
+      });
       return;
     }
 
     setStatus({ type: "sending", message: "Sending message..." });
 
-    // Send main email first
-    emailjs
-      .send(
-        process.env.REACT_APP_EMAILJS_SERVICE_ID,
-        process.env.REACT_APP_EMAILJS_TEMPLATE_TO_YOU,
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
         {
-          from_name: formData.name,
-          from_email: formData.email,
-          message: formData.message,
-          to_email: "ajisafeibrahim54@gmail.com",
+          from_name: name,
+          from_email: email,
+          reply_to: email,
+          message,
+          to_email: profile.email,
         },
-        process.env.REACT_APP_EMAILJS_PUBLIC_KEY
-      )
-      .then(() => {
-        emailjs
-          .send(
-            process.env.REACT_APP_EMAILJS_SERVICE_ID,
-            process.env.REACT_APP_EMAILJS_TEMPLATE_AUTO_REPLY,
-            {
-              to_name: formData.name,
-              to_email: formData.email,
-              reply_to: formData.email,
-              user_email: formData.email,
-              message: formData.message,
-              from_name: "Ibrahim Ajisafe",
-            },
-            process.env.REACT_APP_EMAILJS_PUBLIC_KEY
-          )
-          .catch((autoReplyError) => {
-            // Log auto-reply error but don't show it to user
-            console.warn("Auto-reply failed:", autoReplyError);
-          });
-
-        // Show success message
-        setStatus({ type: "success", message: "Message sent successfully!" });
-        setFormData({ name: "", email: "", message: "" });
-      })
-      .catch((error) => {
-        console.error("Main email failed:", error);
-        setStatus({
-          type: "error",
-          message: "Failed to send message. Please try again.",
-        });
+        publicKey
+      );
+    } catch (error) {
+      console.error("Contact message failed to send:", error);
+      setStatus({
+        type: "error",
+        message: `Couldn't send your message. Please try again or email me directly at ${profile.email}.`,
       });
+      return;
+    }
+
+    setFormData({ name: "", email: "", message: "" });
+
+    const autoReplyTemplateId = process.env.REACT_APP_EMAILJS_TEMPLATE_AUTO_REPLY;
+    if (!autoReplyTemplateId) {
+      setStatus({
+        type: "success",
+        message: "Message sent successfully. The confirmation email is not configured.",
+      });
+      return;
+    }
+
+    try {
+      await emailjs.send(
+        serviceId,
+        autoReplyTemplateId,
+        {
+          to_name: name,
+          to_email: email,
+          reply_to: email,
+          user_email: email,
+          message,
+          from_name: "Ibrahim Ajisafe",
+        },
+        publicKey
+      );
+      setStatus({ type: "success", message: "Message sent successfully!" });
+    } catch (error) {
+      console.error("Contact confirmation email failed to send:", error);
+      setStatus({
+        type: "success",
+        message: "Your message was sent, but the confirmation email could not be sent.",
+      });
+    }
   };
 
+  const contacts = [
+    { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: "Phone", value: profile.phone, href: profile.phoneHref },
+    { icon: MessageCircle, label: "WhatsApp", value: "Message me directly", href: profile.whatsappLink },
+    { icon: MapPin, label: "Location", value: profile.location },
+  ];
+
+  const field =
+    "w-full rounded-xl border border-slate-300 bg-white/80 px-4 py-3.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500";
+
   return (
-    <section className="relative bg-white dark:bg-black text-gray-900 dark:text-gray-100 py-16 sm:py-20 px-4 sm:px-6 transition-colors duration-300 overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none"></div>
+    <div className="section-shell">
+      <h2 className="section-title">Get in touch</h2>
+      <p className="section-lead">
+        Have a project, a role or an idea? Send a message and I'll get back to you.
+      </p>
 
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-12 sm:mb-16">
-          <h1 className="h1-text text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-neutral-900 to-neutral-600 dark:from-white dark:to-neutral-400">
-              GET IN TOUCH
-            </span>
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-4 text-sm sm:text-base px-2">
-            Have a project or just want to say hi? Message me below or use my
-            email/phone.
-          </p>
-        </div>
-
-        <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 p-4 sm:p-6 md:p-8 rounded-2xl border border-gray-200/60 dark:border-gray-700/40 bg-white dark:bg-neutral-800/40 shadow-lg">
-          <div className="lg:w-1/3 space-y-4">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Contact Info
-            </h3>
-
-            {[
-              {
-                icon: MailIcon,
-                label: "Email",
-                value: "ajisafeibrahim54@gmail.com",
-                link: "mailto:ajisafeibrahim54@gmail.com",
-              },
-              {
-                icon: PhoneIcon,
-                label: "Phone",
-                value: "+234 905 645 3575",
-                link: "tel:+2349056453575",
-              },
-              {
-                icon: MapPinIcon,
-                label: "Location",
-                value: "Lagos, Nigeria",
-                link: "#",
-              },
-            ].map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={index}
-                  className="flex p-3 rounded-md border border-gray-200 dark:border-gray-800 hover:border-neutral-500 transition-all duration-300"
-                >
-                  <Icon className="w-6 h-6 text-neutral-900 dark:text-white mt-1 flex-shrink-0" />
-                  <div className="ml-3">
-                    <p className="font-semibold text-gray-700 dark:text-gray-300 text-sm">
-                      {item.label}
-                    </p>
-                    {item.link !== "#" ? (
-                      <a
-                        href={item.link}
-                        className="text-gray-600 dark:text-gray-400 hover:text-neutral-900 dark:hover:text-white text-xs sm:text-sm break-all"
-                      >
-                        {item.value}
-                      </a>
-                    ) : (
-                      <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
-                        {item.value}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            <div className="mt-4 h-48 sm:h-56 lg:h-40 w-full rounded-md overflow-hidden border border-gray-200 dark:border-gray-700">
-              <iframe
-                title="Location Map"
-                width="100%"
-                height="100%"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15854.72266746813!2d3.39486395!3d6.52437935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b8b2ae68cc163%3A0x6d97c36a4ee227a6!2sLagos%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
-                className="border-0"
-              ></iframe>
-            </div>
-          </div>
-
-          <div className="lg:w-2/3">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Send a Message
-            </h3>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Your Name"
-                className="w-full px-4 py-4 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm outline-none"
-              />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Your Email"
-                className="w-full px-4 py-4 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm outline-none"
-              />
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows="5"
-                placeholder="Your Message"
-                className="w-full px-4 py-4 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm outline-none"
-              />
-
-              {status && (
-                <div
-                  className={`p-3 rounded-md text-sm font-medium ${status.type === "success"
-                    ? "bg-green-900/50 text-green-300 border border-green-700"
-                    : status.type === "error"
-                      ? "bg-red-900/50 text-red-300 border border-red-700"
-                      : "bg-neutral-900/50 text-neutral-300 border border-neutral-700"
-                    }`}
-                >
-                  {status.message}
-                </div>
-              )}
-
-              <motion.button
-                type="submit"
-                disabled={status?.type === "sending"}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className={`w-full py-3 font-semibold rounded-md text-white bg-neutral-900 dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-lg hover:shadow-xl ${status?.type === "sending"
-                  ? "opacity-70 cursor-not-allowed"
-                  : ""
-                  }`}
+      <div className="mt-12 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="space-y-3"
+        >
+          {contacts.map(({ icon: Icon, label, value, href }) => {
+            const body = (
+              <>
+                <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+                  <span className="block break-words text-sm font-semibold text-ink dark:text-white">{value}</span>
+                </span>
+              </>
+            );
+            return href ? (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="surface flex items-center gap-4 p-4 transition hover:border-primary/50"
               >
-                {status?.type === "sending" ? "Sending..." : "Send Message"}
-              </motion.button>
-            </form>
+                {body}
+              </a>
+            ) : (
+              <div key={label} className="surface flex items-center gap-4 p-4">
+                {body}
+              </div>
+            );
+          })}
+
+          <div className="flex gap-3 pt-2">
+            {[
+              { href: profile.socials.github, icon: Github, label: "GitHub" },
+              { href: profile.socials.linkedin, icon: Linkedin, label: "LinkedIn" },
+            ].map(({ href, icon: Icon, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="grid h-11 w-11 place-items-center rounded-full border border-slate-300 text-ink transition hover:border-primary hover:text-primary dark:border-white/15 dark:text-white"
+              >
+                <Icon className="h-5 w-5" />
+              </a>
+            ))}
           </div>
-        </div>
+        </motion.div>
+
+        <motion.form
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.08 }}
+          className="surface space-y-4 p-6 sm:p-8"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-ink dark:text-white">Name</span>
+              <input type="text" name="name" autoComplete="name" required value={formData.name} onChange={handleChange} placeholder="Your name" className={field} />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-ink dark:text-white">Email</span>
+              <input type="email" name="email" autoComplete="email" required value={formData.email} onChange={handleChange} placeholder="you@example.com" className={field} />
+            </label>
+          </div>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-ink dark:text-white">Message</span>
+            <textarea name="message" rows="6" required value={formData.message} onChange={handleChange} placeholder="Tell me about your project or role" className={`${field} resize-y`} />
+          </label>
+
+          {status && (
+            <p
+              role="status"
+              className={`rounded-xl border px-4 py-3 text-sm font-medium ${
+                status.type === "success"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : status.type === "error"
+                  ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+                  : "border-slate-300 bg-slate-500/10 text-slate-600 dark:border-white/15 dark:text-slate-300"
+              }`}
+            >
+              {status.message}
+            </p>
+          )}
+
+          <button type="submit" disabled={status?.type === "sending"} className="btn-solid w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+            {status?.type === "sending" ? "Sending…" : "Send message"}
+            <Send className="h-4 w-4" />
+          </button>
+        </motion.form>
       </div>
-    </section>
+    </div>
   );
 };
 

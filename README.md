@@ -14,6 +14,18 @@ Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
 The page will reload when you make changes.\
 You may also see any lint errors in the console.
 
+## Contact form setup
+
+The contact form uses EmailJS. Copy `.env.example` to `.env.local` and fill in the
+service ID, primary email template ID, and public key from your EmailJS account.
+The auto-reply template ID is optional. Restart `npm start` after changing local
+environment variables.
+
+For Vercel, add the same `REACT_APP_EMAILJS_*` variables in the project's
+Environment Variables settings and redeploy. The primary EmailJS template should
+send to the portfolio owner's email and accept the `from_name`, `from_email`,
+`reply_to`, `message`, and `to_email` template parameters.
+
 ### `npm test`
 
 Launches the test runner in the interactive watch mode.\

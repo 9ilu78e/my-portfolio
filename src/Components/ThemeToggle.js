@@ -52,7 +52,7 @@ const ThemeToggle = () => {
         <div ref={containerRef} className="relative">
             <motion.button
                 onClick={() => setOpen((v) => !v)}
-                className="relative w-12 h-12 rounded-full bg-white/10 dark:bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center hover:bg-white/20 transition-colors"
+                className="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white/70 text-ink backdrop-blur-sm transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 aria-label="Theme"

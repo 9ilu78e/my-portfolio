@@ -1,93 +1,52 @@
 import React, { useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import Navbar from "../Components/Navbar";
-import HomeSection from "../Components/Hero";
-import AboutSection from "../Components/About";
-import ExperienceSection from "../Components/ExperienceAndEducation";
-import ProjectsSection from "../Components/Project";
-import TechStack from "../Components/TechStack";
-import Testimonials from "../Components/Testimonials";
-import ContactSection from "../Components/Contact";
+import Hero from "../Components/Hero";
+import About from "../Components/About";
+import Skills from "../Components/TechStack";
+import Projects from "../Components/Project";
+import Experience from "../Components/Experience";
+import Education from "../Components/Education";
+import Contact from "../Components/Contact";
 import Footer from "../Components/Footer";
+import FloatingChat from "../Components/FloatingChat";
+
+const SECTIONS = ["Home", "About", "Skills", "Projects", "Experience", "Education", "Contact"];
+const toId = (label) => label.toLowerCase().replace(/\s+/g, "-");
 
 const HomePage = () => {
-  const navigate = useNavigate();
-  const homeRef = useRef(null);
-  const aboutRef = useRef(null);
-  const projectsRef = useRef(null);
-  const experienceRef = useRef(null);
-  const techStackRef = useRef(null);
-  const testimonialsRef = useRef(null);
-  const contactRef = useRef(null);
+  const refs = useRef({});
 
-  const sections = [
-    "Home",
-    "About",
-    "Projects",
-    "Experience",
-    "Tech Stack",
-    "Testimonials",
-    "Contact",
-  ];
-
-  const sectionRefs = {
-    Home: homeRef,
-    About: aboutRef,
-    Projects: projectsRef,
-    Experience: experienceRef,
-    "Tech Stack": techStackRef,
-    Testimonials: testimonialsRef,
-    Contact: contactRef,
+  const scrollToSection = (label) => {
+    const el = refs.current[label] || document.getElementById(toId(label));
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const scrollToSection = (section) => {
-    const ref = sectionRefs[section];
-    if (ref && ref.current) {
-      ref.current.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const SectionReveal = ({ id, sectionKey, sectionRef, children }) => (
+  const section = (label, children) => (
     <section
-      id={id}
-      ref={sectionRef}
-      className="scroll-mt-24"
-      data-section={sectionKey}
+      key={label}
+      id={toId(label)}
+      ref={(el) => (refs.current[label] = el)}
+      className="scroll-mt-4"
     >
       {children}
     </section>
   );
 
   return (
-    <div className="relative overflow-x-hidden scroll-smooth bg-white dark:bg-black transition-colors duration-300">
-      <Navbar sections={sections} scrollToSection={scrollToSection} />
-      <div className="w-full">
-        <SectionReveal id="home" sectionKey="Home" sectionRef={homeRef}>
-          <HomeSection
-            onViewWork={() => navigate("/resume")}
-            onGetInTouch={() => scrollToSection("Contact")}
-          />
-        </SectionReveal>
-        <SectionReveal id="about" sectionKey="About" sectionRef={aboutRef}>
-          <AboutSection />
-        </SectionReveal>
-        <SectionReveal id="projects" sectionKey="Projects" sectionRef={projectsRef}>
-          <ProjectsSection />
-        </SectionReveal>
-        <SectionReveal id="experience" sectionKey="Experience" sectionRef={experienceRef}>
-          <ExperienceSection />
-        </SectionReveal>
-        <SectionReveal id="tech-stack" sectionKey="Tech Stack" sectionRef={techStackRef}>
-          <TechStack />
-        </SectionReveal>
-        <SectionReveal id="testimonials" sectionKey="Testimonials" sectionRef={testimonialsRef}>
-          <Testimonials />
-        </SectionReveal>
-        <SectionReveal id="contact" sectionKey="Contact" sectionRef={contactRef}>
-          <ContactSection />
-        </SectionReveal>
-        <Footer />
-      </div>
+    <div className="page-bg relative overflow-x-clip">
+      <div className="aurora" aria-hidden="true" />
+      <Navbar sections={SECTIONS} scrollToSection={scrollToSection} />
+      <main>
+        {section("Home", <Hero onSeeProjects={() => scrollToSection("Projects")} onGetInTouch={() => scrollToSection("Contact")} />)}
+        {section("About", <About />)}
+        {section("Skills", <Skills />)}
+        {section("Projects", <Projects />)}
+        {section("Experience", <Experience />)}
+        {section("Education", <Education />)}
+        {section("Contact", <Contact />)}
+      </main>
+      <Footer />
+      <FloatingChat />
     </div>
   );
 };
