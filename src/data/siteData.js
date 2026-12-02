@@ -55,6 +55,19 @@ export const skillGroups = [
 /** area: "ai" | "web" | "automation" drives the filter on the Projects section */
 export const projects = [
   {
+    id: "portfolio",
+    title: "This Portfolio",
+    area: "web",
+    category: "Portfolio",
+    status: "Live",
+    description:
+      "A personal portfolio built with React, smooth motion and a light/dark theme to showcase my skills.",
+    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1767960204/PORTFOLI_sywyfe.png",
+    tools: ["React", "Framer Motion", "Tailwind CSS", "EmailJS"],
+    liveLink: "https://ajisafe.vercel.app",
+    githubLink: "https://github.com/Ajisafe123",
+  },
+  {
     id: "e-attendance",
     title: "E-Attendance System",
     area: "ai",
@@ -69,19 +82,6 @@ export const projects = [
     featured: true,
   },
   {
-    id: "libroseek",
-    title: "LibroSeek",
-    area: "ai",
-    category: "Web App",
-    status: "Live",
-    description:
-      "A digital library web app for discovering, reading, and organizing books online seamlessly.",
-    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1760486123/librookseek_thiprc.png",
-    tools: ["HTML", "CSS", "Gemini API"],
-    liveLink: "https://libro-seek.vercel.app",
-    githubLink: "https://github.com/Ajisafe123",
-  },
-  {
     id: "whatsapp-bot",
     title: "WhatsApp Reminder Bot",
     area: "automation",
@@ -94,59 +94,6 @@ export const projects = [
     liveLink: "https://wa.me/15551505439",
     githubLink: "https://github.com/Ajisafe123",
     isBot: true,
-  },
-  {
-    id: "nibras",
-    title: "Nibras Al-deen",
-    area: "web",
-    category: "Productivity",
-    status: "In progress",
-    description:
-      "A productivity Islamic web app designed to help users manage tasks and stay focused with AI prayer reminders.",
-    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1767960219/nibrass_xl9vll.png",
-    tools: ["React.js", "TypeScript", "PostgreSQL", "Framer Motion"],
-    liveLink: "https://nibrasudeen.vercel.app",
-    githubLink: "https://github.com/Ajisafe123",
-  },
-  {
-    id: "dunnistarr",
-    title: "DunniStarr",
-    area: "web",
-    category: "E-commerce",
-    status: "Live",
-    description:
-      "An e-commerce storefront built with Next.js and TypeScript, focused on performance, clean UI, and a smooth shopping experience.",
-    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1767960231/DunniStroes_lmzaa0.png",
-    tools: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    liveLink: "https://dunnies-store.onrender.com/",
-    githubLink: "https://github.com/Ajisafe123",
-  },
-  {
-    id: "telegram-bot",
-    title: "Telegram Echo Bot",
-    area: "automation",
-    category: "Automation",
-    status: "Live",
-    description:
-      "A Telegram bot that replies with the exact message you send, useful for testing messaging workflows.",
-    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1767960188/tele_vfacvk.png",
-    tools: ["Python", "python-telegram-bot"],
-    liveLink: "https://web.telegram.org/k/#@ibrahim_py_2026_bot",
-    githubLink: "https://github.com/Ajisafe123",
-    isBot: true,
-  },
-  {
-    id: "portfolio",
-    title: "This Portfolio",
-    area: "web",
-    category: "Portfolio",
-    status: "Live",
-    description:
-      "A personal portfolio built with React, smooth motion and a light/dark theme to showcase my skills.",
-    image: "https://res.cloudinary.com/dlvnjrqh6/image/upload/v1767960204/PORTFOLI_sywyfe.png",
-    tools: ["React", "Framer Motion", "Tailwind CSS", "EmailJS"],
-    liveLink: "https://ajisafe.vercel.app",
-    githubLink: "https://github.com/Ajisafe123",
   },
 ];
 

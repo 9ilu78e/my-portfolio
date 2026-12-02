@@ -36,41 +36,29 @@ export const contactLinks = [
   { text: prettyUrl(profile.socials.github), href: profile.socials.github },
 ];
 
-/** Which projects appear on the resume, in recruiter-friendly order (AI first) */
+/** Keep the résumé project order aligned with the Projects section. */
 const PROJECT_ORDER = [
+  "portfolio",
   "e-attendance",
   "whatsapp-bot",
-  "libroseek",
-  "nibras",
-  "dunnistarr",
-  "portfolio",
-  "telegram-bot",
 ];
 
 const resumeProjects = PROJECT_ORDER.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
 
 const projectDetails = {
+  portfolio:
+    "Responsive portfolio with light and dark themes, Framer Motion animation, and an EmailJS-powered contact form. Deployed on Vercel.",
   "e-attendance":
     "Production attendance platform combining geofencing and facial recognition for employee verification. Built with a FastAPI and MongoDB backend and a Vue.js interface; deployed at e-attendance.com.ng.",
   "whatsapp-bot":
     "Accepts a reminder and scheduled time, stores it in SQLite, and uses APScheduler and webhooks to send the reminder automatically.",
-  libroseek:
-    "Web app for discovering, reading, and organizing books online. Integrates the Gemini API and is deployed on Vercel.",
-  nibras:
-    "Productivity app for task management and focus, with AI prayer reminders. Built with React, TypeScript, PostgreSQL, and Framer Motion; deployed on Vercel and in active development.",
-  dunnistarr:
-    "E-commerce storefront built with Next.js and TypeScript, emphasizing performance and a smooth shopping experience. Styled with Tailwind CSS, animated with Framer Motion, and deployed on Render.",
-  portfolio:
-    "Responsive portfolio with light and dark themes, Framer Motion animation, and an EmailJS-powered contact form. Deployed on Vercel.",
-  "telegram-bot":
-    "Python bot that echoes received messages to support messaging workflow tests, built with python-telegram-bot.",
 };
 
 export const resume = {
   name: profile.name,
   title: profile.title,
   summary:
-    "Full-stack software developer and AI engineer focused on practical web applications, automation bots, and AI-powered systems. Computer Science student at Tai Solarin University (BSc, 2023–2027) with seven projects, including five live web apps across attendance, messaging automation, digital libraries, productivity, and e-commerce. Works across React, Next.js, Vue.js, Node.js, Express, FastAPI, Python, MongoDB, PostgreSQL, SQLite, PyTorch, and the Gemini API, with an emphasis on clear interfaces, performance, and maintainable solutions.",
+    "Full-stack software developer and AI engineer focused on practical web applications, automation bots, and AI-powered systems. Computer Science student at Tai Solarin University (BSc, 2023–2027) with featured work spanning a personal portfolio, an attendance platform, and WhatsApp reminder automation. Works across React, Next.js, Vue.js, Node.js, Express, FastAPI, Python, MongoDB, PostgreSQL, SQLite, PyTorch, and the Gemini API, with an emphasis on clear interfaces, performance, and maintainable solutions.",
 
   skills: skillGroups.map((g) => ({ label: g.title, value: g.items.join(", ") })),
 

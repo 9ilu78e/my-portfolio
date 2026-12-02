@@ -164,22 +164,10 @@ export const portfolioProfile = {
   ],
   projects: [
     {
-      title: 'Nibras Al-deen',
-      description:
-        'A productivity Islamic web app designed to help users manage tasks and stay focused with AI Prayer reminders.',
-      liveLink: 'https://nibrasudeen.vercel.app'
-    },
-    {
       title: 'My Portfolio',
       description:
         'A creative personal portfolio built with smooth animations and a modern UI to showcase my skills.',
       liveLink: 'https://ajisafe.vercel.app'
-    },
-    {
-      title: 'LibroSeek',
-      description:
-        'A digital library web app for discovering, reading, and organizing books online seamlessly.',
-      liveLink: 'https://libro-seek.vercel.app'
     },
     {
       title: 'E-Attendance System',
@@ -188,22 +176,10 @@ export const portfolioProfile = {
       liveLink: 'https://e-attendance.com.ng/'
     },
     {
-      title: 'DunniStarr',
-      description:
-        'An ecommerce storefront built with Next.js and TypeScript, focused on performance and clean UI.',
-      liveLink: 'https://dunnies-store.onrender.com/'
-    },
-    {
       title: 'WhatsApp Reminder Bot',
       description:
         'A WhatsApp bot that schedules and sends reminders automatically.',
       liveLink: ''
-    },
-    {
-      title: 'Telegram Echo Bot',
-      description:
-        'Telegram bot that replies with the exact message sent.',
-      liveLink: 'https://web.telegram.org/k/#@ibrahim_py_2026_bot'
     }
   ]
 };
