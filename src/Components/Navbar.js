@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileText, Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import { Code2, FileText, Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { profile } from "../data/siteData";
 
@@ -60,7 +60,7 @@ const Navbar = ({ sections = [], scrollToSection = () => {} }) => {
             aria-label="Back to top"
           >
             <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary font-display text-sm font-bold text-white">
-              AI
+              <Code2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="hidden font-display text-base font-semibold text-ink dark:text-white sm:block">
               {profile.name}
